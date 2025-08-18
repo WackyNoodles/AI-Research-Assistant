@@ -226,20 +226,6 @@ Main research endpoint
 ### Rate Limiting
 The system includes built-in delays between requests to Google Scholar to avoid getting blocked. This means searches might take a few minutes, but it keeps everything running smoothly.
 
-## Contributing
-
-Contributions are welcome! Here's how to contribute:
-
-1. Fork this repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes and test them thoroughly
-4. Commit your changes (`git commit -m 'Add amazing feature'`)
-5. Push to your branch (`git push origin feature/amazing-feature`)
-6. Open a Pull Request
-
-## License
-
-This project is open source and available for educational use. Please be respectful of Google Scholar's terms of service and rate limits when using this application.
 
 ## Important Notes
 
