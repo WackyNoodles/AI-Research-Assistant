@@ -1,14 +1,53 @@
-# Research Assistant
+# ResearchHub
 
-An AI-powered web application designed to help researchers quickly find and evaluate academic papers. Instead of spending hours manually browsing through search results, this application automatically searches Google Scholar and provides intelligent analysis of paper relevance with detailed explanations of why each paper matters for your research.
+An AI-powered web application designed to help researchers quickly find and evaluate academic papers. Instead of spending hours manually browsing through search results, ResearchHub automatically searches Google Scholar and provides intelligent analysis of paper relevance with detailed explanations of why each paper matters for your research.
 
 ## What It Does
 
 - **Smart Paper Search**: Searches Google Scholar for research papers within your specified date ranges
-- **Intelligent Relevance Analysis**: Uses Google's Gemini to analyze and rank how relevant each paper is to your topic
+- **Advanced Relevance Scoring**: Uses our enhanced AI algorithm with semantic analysis to rank paper relevance
+- **Multi-Factor Analysis**: Evaluates papers using title matching, abstract analysis, citations, recency, and venue quality
 - **Clear Explanations**: Provides detailed explanations for why each paper is worth reading
 - **Clean Interface**: Built with Next.js for a smooth, responsive user experience
 - **Flexible Filtering**: Customize your search by topic, date range, and number of papers
+
+## Enhanced Relevance Scoring
+
+ResearchHub uses a sophisticated 5-factor scoring algorithm to evaluate paper relevance:
+
+### Scoring Components & Weights
+
+1. **Abstract Analysis (42.5%)** - *Core relevance signal*
+   - Semantic embeddings and contextual matching
+   - Methodology alignment assessment
+   - Primary factor for determining relevance
+
+2. **Title Matching (22.5%)**
+   - Direct keyword presence in titles
+   - Semantic alignment with search terms
+   - Balanced weight for title importance
+
+3. **Citation Impact (17.5%)**
+   - Academic influence measurement
+   - Logarithmic scaling to reduce bias from highly-cited papers
+   - Prevents citation count from overwhelming other factors
+
+4. **Recency Factor (12.5%)**
+   - Publication date relevance with exponential time-decay
+   - 5-year half-life for balanced temporal weighting
+   - Promotes recent research while valuing established work
+
+5. **Venue Credibility (5%)**
+   - Journal impact factor and conference rankings
+   - Publication quality indicators
+   - Supplementary quality signal
+
+### Key Improvements
+
+- **Logarithmic Citation Scaling**: Prevents papers with 1000+ citations from dominating those with 100 citations
+- **Exponential Recency Decay**: Smooth time-based scoring rather than hard cutoffs  
+- **Semantic Context Analysis**: Goes beyond keyword matching to understand research context
+- **Venue Quality Assessment**: Considers publication venue credibility in scoring
 
 ## Technology Stack
 

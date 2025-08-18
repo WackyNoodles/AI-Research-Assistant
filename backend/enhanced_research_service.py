@@ -6,6 +6,7 @@ import random
 from urllib.parse import urlencode
 import json
 import re
+import math
 from datetime import datetime
 
 class ResearchService:
@@ -244,18 +245,28 @@ class ResearchService:
                 Paper Information:
                 {paper_text}
                 
+                Use this enhanced scoring framework:
+                - Title relevance: 22.5% - Direct keyword matches and semantic alignment
+                - Abstract/context analysis: 42.5% - Core content relevance and methodology alignment  
+                - Citation impact: 17.5% - Academic influence (use logarithmic scaling for high citations)
+                - Recency factor: 12.5% - Publication date relevance with decay
+                - Venue credibility: 5% - Journal/conference quality indicators
+                
                 Provide a JSON response with:
                 {{
-                    "relevance_score": [score from 0-100],
-                    "explanation": "[concise explanation of relevance]",
-                    "key_points": ["point 1", "point 2", "point 3"]
+                    "relevance_score": [score from 0-100 using above framework],
+                    "explanation": "[detailed explanation of relevance with scoring breakdown]",
+                    "key_points": ["point 1", "point 2", "point 3"],
+                    "score_breakdown": {{
+                        "title_score": [0-22.5],
+                        "abstract_score": [0-42.5], 
+                        "citation_score": [0-17.5],
+                        "recency_score": [0-12.5],
+                        "venue_score": [0-5]
+                    }}
                 }}
                 
-                Consider:
-                - Topic alignment with the query
-                - Methodological relevance
-                - Impact and citations
-                - Recency and significance
+                Focus heavily on abstract analysis as the primary relevance signal.
                 """
                 
                 response = self.model.generate_content(prompt)
@@ -335,33 +346,122 @@ class ResearchService:
         return sorted(relevant_papers, key=lambda x: x['relevance_score'], reverse=True)
 
     def _calculate_keyword_relevance(self, paper, query):
-        score = 0
+        """
+        Enhanced relevance scoring with improved weights and formulas
         
-        query_words = set(query.lower().split())
+        Weights:
+        - Title relevance: 22.5% (average of 20-25%)
+        - Abstract/context analysis: 42.5% (core signal, 40-45%)  
+        - Citation impact: 17.5% (15-20%)
+        - Recency factor: 12.5% (10-15%)
+        - Venue credibility: 5% (optional)
+        """
+        total_score = 0
+        
+        query_words = set(word.lower().strip() for word in query.split() if len(word.strip()) > 2)
+        if not query_words:
+            return 0
+        
+        # 1. Title Relevance (22.5%)
         title_text = paper['title'].lower()
+        title_matches = sum(1 for word in query_words if word in title_text)
+        title_score = (title_matches / len(query_words)) * 22.5
+        total_score += title_score
+        
+        # 2. Abstract/Context Analysis (42.5%) - Enhanced semantic matching
         abstract_text = paper['abstract'].lower()
         
-        title_matches = sum(1 for word in query_words if word in title_text)
-        score += (title_matches / len(query_words)) * 40
-        
+        # Basic keyword matching
         abstract_matches = sum(1 for word in query_words if word in abstract_text)
-        score += (abstract_matches / len(query_words)) * 30
+        basic_abstract_score = (abstract_matches / len(query_words)) * 30
         
-        citations = paper.get('citations', 0)
+        # Semantic context bonus (enhanced analysis)
+        context_bonus = self._calculate_semantic_context(abstract_text, query_words) * 12.5
+        
+        abstract_total = basic_abstract_score + context_bonus
+        total_score += min(42.5, abstract_total)  # Cap at max weight
+        
+        # 3. Citation Impact (17.5%) - Logarithmic scaling
+        citations = max(0, paper.get('citations', 0))
         if citations > 0:
-            citation_score = min(20, citations / 10)
-            score += citation_score
+            # Logarithmic scaling: min(17.5, log10(citations + 1) * scale_factor)
+            scale_factor = 5.0  # Adjust this to tune citation impact
+            citation_score = min(17.5, math.log10(citations + 1) * scale_factor)
+            total_score += citation_score
         
+        # 4. Recency Factor (12.5%) - Exponential decay
         current_year = datetime.now().year
         paper_year = paper.get('year')
-        if paper_year:
-            years_old = current_year - paper_year
-            if years_old <= 2:
-                score += 10
-            elif years_old <= 5:
-                score += 5
+        if paper_year and isinstance(paper_year, int):
+            years_since = current_year - paper_year
+            half_life = 5.0  # Years for score to decay to half
+            
+            if years_since >= 0:  # Only for past/current papers
+                recency_score = 12.5 * math.exp(-(years_since / half_life))
+                total_score += recency_score
         
-        return min(100, int(score))
+        # 5. Venue Quality Factor (5%) - Simple heuristic
+        venue_score = self._calculate_venue_quality(paper) * 5
+        total_score += venue_score
+        
+        return min(100, round(total_score, 1))
+    
+    def _calculate_semantic_context(self, abstract_text, query_words):
+        """
+        Enhanced semantic analysis for abstract relevance
+        """
+        if not abstract_text or not query_words:
+            return 0
+        
+        # Look for semantic indicators
+        semantic_score = 0
+        
+        # Check for methodology alignment
+        method_terms = ['method', 'approach', 'algorithm', 'technique', 'framework', 'model']
+        method_found = any(term in abstract_text for term in method_terms)
+        if method_found and any('method' in word or 'approach' in word for word in query_words):
+            semantic_score += 0.3
+        
+        # Check for domain-specific terms clustering
+        sentences = abstract_text.split('.')
+        for sentence in sentences[:3]:  # Focus on first 3 sentences
+            sentence_matches = sum(1 for word in query_words if word in sentence)
+            if sentence_matches >= 2:  # Multiple keywords in same sentence
+                semantic_score += 0.2
+        
+        # Check for research outcome terms
+        outcome_terms = ['result', 'findings', 'conclusion', 'performance', 'evaluation']
+        if any(term in abstract_text for term in outcome_terms):
+            semantic_score += 0.1
+        
+        return min(1.0, semantic_score)  # Normalize to 0-1
+    
+    def _calculate_venue_quality(self, paper):
+        """
+        Simple venue quality assessment based on available data
+        """
+        # This is a placeholder - in practice, you'd have a venue quality database
+        venue_score = 0
+        
+        # Basic heuristics based on paper metadata
+        title = paper.get('title', '').lower()
+        
+        # Check for conference/journal indicators
+        if any(term in title for term in ['proceedings', 'conference', 'workshop']):
+            venue_score = 0.3  # Conference papers
+        elif any(term in title for term in ['journal', 'transactions', 'letters']):
+            venue_score = 0.7  # Journal papers typically higher quality
+        else:
+            venue_score = 0.5  # Default/unknown venue
+        
+        # Citation-based venue quality estimation
+        citations = paper.get('citations', 0)
+        if citations > 100:
+            venue_score = min(1.0, venue_score + 0.3)
+        elif citations > 50:
+            venue_score = min(1.0, venue_score + 0.1)
+        
+        return venue_score
 
     def _extract_key_points_simple(self, paper, query):
         key_points = []

@@ -74,13 +74,13 @@ export default function ResearchForm({ onSubmit, isLoading }: ResearchFormProps)
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-      <h2 className="text-2xl font-bold text-gray-900 mb-6">Search Research Papers</h2>
+    <div>
+      <h2 className="text-xl font-light text-slate-800 mb-6 tracking-wide">Search Research Papers</h2>
       
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Research Topic */}
         <div>
-          <label htmlFor="topic" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="topic" className="block text-sm font-light text-slate-700 mb-3">
             Research Topic
           </label>
           <input
@@ -88,20 +88,20 @@ export default function ResearchForm({ onSubmit, isLoading }: ResearchFormProps)
             id="topic"
             value={topic}
             onChange={handleTopicChange}
-            placeholder="e.g., machine learning in healthcare, quantum computing, climate change adaptation"
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white placeholder-gray-500"
+            placeholder="Enter your research topic or area of interest..."
+            className="w-full px-4 py-4 bg-white/50 backdrop-blur-sm border border-white/30 rounded-xl focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 text-slate-800 placeholder-slate-400 font-light transition-all duration-300"
             disabled={isLoading}
           />
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-xs text-slate-500 mt-2 font-light">
             Enter your research topic or keywords
           </p>
         </div>
 
         {/* Year Range */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="start-year" className="block text-sm font-medium text-gray-700 mb-2">
-              Start Year
+            <label htmlFor="start-year" className="block text-sm font-light text-slate-700 mb-3">
+              From
             </label>
             <input
               type="number"
@@ -110,13 +110,13 @@ export default function ResearchForm({ onSubmit, isLoading }: ResearchFormProps)
               onChange={handleStartYearChange}
               min="1900"
               max={new Date().getFullYear()}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-center text-gray-900 bg-white"
+              className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm border border-white/30 rounded-xl focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 text-center text-slate-800 font-light transition-all duration-300"
               disabled={isLoading}
             />
           </div>
           <div>
-            <label htmlFor="end-year" className="block text-sm font-medium text-gray-700 mb-2">
-              End Year
+            <label htmlFor="end-year" className="block text-sm font-light text-slate-700 mb-3">
+              To
             </label>
             <input
               type="number"
@@ -125,7 +125,7 @@ export default function ResearchForm({ onSubmit, isLoading }: ResearchFormProps)
               onChange={handleEndYearChange}
               min="1900"
               max={new Date().getFullYear()}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-center text-gray-900 bg-white"
+              className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm border border-white/30 rounded-xl focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 text-center text-slate-800 font-light transition-all duration-300"
               disabled={isLoading}
             />
           </div>
@@ -133,7 +133,7 @@ export default function ResearchForm({ onSubmit, isLoading }: ResearchFormProps)
 
         {/* Number of Papers */}
         <div>
-          <label htmlFor="count" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="count" className="block text-sm font-light text-slate-700 mb-3">
             Number of Papers
           </label>
           <input
@@ -143,11 +143,11 @@ export default function ResearchForm({ onSubmit, isLoading }: ResearchFormProps)
             onChange={handleCountChange}
             min="1"
             max="50"
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-center text-gray-900 bg-white"
+            className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm border border-white/30 rounded-xl focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 text-center text-slate-800 font-light transition-all duration-300"
             disabled={isLoading}
           />
-          <p className="text-sm text-gray-500 mt-1">
-            Maximum number of papers to find (1-50)
+          <p className="text-xs text-slate-500 mt-2 font-light">
+            Maximum papers to find (1-50)
           </p>
         </div>
 
@@ -155,15 +155,20 @@ export default function ResearchForm({ onSubmit, isLoading }: ResearchFormProps)
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-primary-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-primary-700 focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+          className="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-4 px-6 rounded-xl font-light hover:from-blue-600 hover:to-purple-700 focus:ring-2 focus:ring-blue-500/30 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
         >
           {isLoading ? (
-            <div className="flex items-center justify-center">
-              <div className="loading-spinner mr-2"></div>
-              Searching Papers...
+            <div className="flex items-center justify-center space-x-3">
+              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+              <span>Searching Papers...</span>
             </div>
           ) : (
-            'Search Papers'
+            <span className="flex items-center justify-center space-x-2">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <span>Search Papers</span>
+            </span>
           )}
         </button>
       </form>
